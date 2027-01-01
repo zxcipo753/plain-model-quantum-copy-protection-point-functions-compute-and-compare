@@ -1,0 +1,23 @@
+cff-version: "1.2.0"
+message: "Please cite this release when using the manuscript or its verification software."
+type: software
+title: "Plain-Model Quantum Copy-Protection for Point Functions, Arbitrary Polynomial Payloads, and Public Compute-and-Compare Programs without iO or Random Oracles"
+authors:
+  - family-names: "Peng"
+    given-names: "Qian"
+    email: "qianpeng@student.unimelb.edu.au"
+    orcid: "https://orcid.org/0009-0009-2486-2485"
+  - family-names: "Wu"
+    given-names: "Peiwei"
+    orcid: "https://orcid.org/0009-0008-3096-1669"
+version: "1.0.0"
+date-released: "2027-01-01"
+repository-code: "https://github.com/zxcipo753/plain-model-quantum-copy-protection-point-functions-compute-and-compare"
+license: "CC-BY-4.0"
+keywords:
+  - quantum copy-protection
+  - point functions
+  - compute-and-compare programs
+  - anti-piracy
+  - learning with errors
+  - quantum cryptography

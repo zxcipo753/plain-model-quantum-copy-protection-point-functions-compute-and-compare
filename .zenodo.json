@@ -1,0 +1,34 @@
+{
+  "title": "Plain-Model Quantum Copy-Protection for Point Functions, Arbitrary Polynomial Payloads, and Public Compute-and-Compare Programs without iO or Random Oracles",
+  "upload_type": "software",
+  "version": "1.0.0",
+  "publication_date": "2027-01-01",
+  "creators": [
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485"
+    },
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669"
+    }
+  ],
+  "description": "We construct quantum copy-protection for point functions in the plain model. Given one program, even computationally unbounded quantum pirates can answer two fair challenges jointly with probability at most one half plus a negligible term. The result covers identical and independent challenges for uniform targets and for distributions whose conditional min-entropy exceeds an explicit cubic threshold in the security parameter. Hits are exact, and every fixed query has exponentially small error. Public compute-and-compare programs inherit the guarantee when hit preimages and fresh inputs follow matched distributions. The construction uses controlled Pauli operations on a maximally mixed register. For independent questions, we separate nested singular subspaces on a shared channel reference and bound the interaction of the outer blocks through a Schur complement. Polynomial-modulus learning with errors adds adaptive honest reuse and two-slot masking for arbitrary polynomial-length payloads. The quantum register size and required target entropy are independent of payload length. Efficient receivers have negligible joint recovery probability for an independent uniform payload of superlogarithmic length, even when both receive the target. Finally, coherent filtering gives a necessary condition for immediate public-key single-decryptor encryption.",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "keywords": [
+    "quantum copy-protection",
+    "point functions",
+    "compute-and-compare programs",
+    "anti-piracy",
+    "learning with errors",
+    "quantum cryptography"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/zxcipo753/plain-model-quantum-copy-protection-point-functions-compute-and-compare",
+      "scheme": "url",
+      "relation": "isSupplementTo"
+    }
+  ]
+}
