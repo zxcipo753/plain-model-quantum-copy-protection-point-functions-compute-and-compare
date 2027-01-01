@@ -117,6 +117,15 @@ def interval(t, s0, s1):
 def check_parameters():
     # Logarithms in the exponentially small comparisons are integer exponents.
     for n in (16, 17, 24, 32, 63, 128, 256, 511, 1024):
+        # Basic point parameters (h = t = n), including the printed endpoint.
+        J = 512*n+1
+        r = 2*n-1
+        s = r+10*n+J*(6*n+8)
+        K = 3*n+2*s*n+n*(n+1)//2
+        check(2*K == 12288*n**3+16457*n**2+35*n)
+        check(n+s+r == 3072*n**2+4117*n+6)
+        if n == 16:
+            check((K, n+s+r) == (27272600, 852310))
         for N in (1 << 60, pow(n, 12), pow(n, 20)):
             w = (max(n, N)-1).bit_length()
             a = 12*w
@@ -130,7 +139,6 @@ def check_parameters():
             check((2*n*n+1) <= 1 << c)
             check(3*8 < 32)  # e < 3 and the Taylor tail ratio
             for t in (n, n+8, n+1+kap):
-                J = 512*n+1
                 r = h+t-1
                 s = r+10*n+J*(t+5*n+8)
                 L = 2*s*t+t*(t+1)//2
@@ -523,21 +531,72 @@ def check_hybrids():
         check(tv(law, [F(v, 1 << k) for v in hist]) <= F(len(law), 1 << k))
 
 
+def check_domination():
+    """Equation (26) needs positive defects in each view, even at D = 1."""
+    power = 2*16+1
+    eye = identity(2)
+    rho, other = qubit_projector(1, 0), qubit_projector(0, 1)
+
+    def moment(effect):
+        check(psd(effect) and psd(sub(eye, effect)))
+        result = eye
+        for _ in range(power):
+            result = mul(result, effect)
+        check(psd(result) and psd(sub(eye, result)))
+        return result
+
+    def admissible(sigma, defect, factor):
+        return psd(defect) and psd(sub(combine(scale(sigma, factor), defect), rho))
+
+    # The signed difference passes order and trace alone. The proposed
+    # lower bound would be one, while the actual moment is zero.
+    signed = sub(rho, other)
+    test = moment(rho)
+    check(combine(other, signed) == rho and tr(signed) == 0)
+    check(tr(mul(test, rho)) == 1 and tr(mul(test, other)) == 0)
+    check(tr(mul(test, signed)) == 1 > tr(signed))
+    check(not admissible(other, signed, 1), "signed defect accepted")
+
+    # Two equally likely views. In the second, the difference has
+    # eigenvalues +/-3/5 and its positive part need not commute with the test.
+    sigma = qubit_projector(4, 3)
+    defect = scale(qubit_projector(2, -1), F(3, 5))
+    check(sub(rho, sigma) == sub(scale(defect, 2), scale(eye, F(3, 5))))
+    effect = combine(scale(rho, F(255, 256)), scale(other, F(1, 2)))
+    test = moment(effect)
+    check(mul(test, defect) != mul(defect, test))
+    views = ((rho, rho, scale(eye, 0)), (effect, sigma, defect))
+    weight = F(1, len(views))
+    for factor in (1, 2):
+        error = zeta = score = F(0)
+        for trial, state, delta in views:
+            check(admissible(state, delta, factor))
+            test = moment(trial)
+            check(0 <= tr(mul(test, delta)) <= tr(delta))
+            error += weight*(1-tr(mul(trial, rho)))
+            zeta += weight*tr(delta)
+            score += weight*tr(mul(test, state))
+        check(0 < (1-power*error-zeta)/factor <= score, "domination transfer")
+
+
 def check_recovery_and_messages():
-    # Two-message comparison, all pairs of deterministic question-to-output
-    # maps for a biased ternary law. Random mixtures follow by linearity.
-    law = (F(1, 2), F(1, 3), F(1, 6))
-    gamma = max(law)
+    # Exhaust all 729 pairs of deterministic maps for each ternary law.
+    # Uniform messages give a positive, tight branch-one lower bound.
     maps = list(product(range(3), repeat=3))
-    for a, b in product(maps, repeat=2):
-        r = sum(mass for i, mass in enumerate(law) if a[i] == i == b[i])
-        good0, good1 = F(0), F(0)
-        for i, j in product(range(3), repeat=2):
-            mass = law[i]*law[j]
-            good0 += mass*(a[i] == i == b[i])
-            good1 += mass*(a[j] != i and b[j] != i)
-        check(good0 == r and good1 >= 1-2*gamma)
-        check(r <= 2*gamma + good0+good1-1)
+    for law in ((F(1, 2), F(1, 3), F(1, 6)), (F(1, 3),)*3):
+        gamma, minimum = max(law), F(1)
+        for a, b in product(maps, repeat=2):
+            r = sum(mass for i, mass in enumerate(law) if a[i] == i == b[i])
+            good0, good1 = F(0), F(0)
+            for i, j in product(range(3), repeat=2):
+                mass = law[i]*law[j]
+                good0 += mass*(a[i] == i == b[i])
+                good1 += mass*(a[j] != i and b[j] != i)
+            check(good0 == r and good1 >= 1-2*gamma)
+            check(r <= 2*gamma + good0+good1-1)
+            minimum = min(minimum, good1)
+        if gamma == F(1, 3):
+            check(minimum == 1-2*gamma == F(1, 3))
     # A 2-dimensional classical or quantum incoming message. The latter
     # includes a maximally entangled state, tight for the dimension factor.
     for vec in ((1, 0, 0, 1), (1, 2, 3, -2), (0, 1, 0, 0)):
@@ -572,7 +631,7 @@ def check_recovery_and_messages():
 def main():
     tests = (check_parameters, check_modular, check_quantum, check_pair_change,
              check_choi_games, check_layer_inverse, check_hybrids,
-             check_recovery_and_messages)
+             check_domination, check_recovery_and_messages)
     for test in tests:
         test()
         print("PASS", test.__name__)

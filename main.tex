@@ -39,7 +39,7 @@
 for Point Functions, Arbitrary Polynomial Payloads,\\
 and Public Compute-and-Compare Programs\\[.25em]
 \large without iO or Random Oracles}
-\author{Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.} \and Peiwei Wu}
+\author{Qian Peng\thanks{Corresponding author. Email: \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}} \and Peiwei Wu}
 \date{January 1, 2027}
 
 \begin{document}
@@ -48,21 +48,24 @@ and Public Compute-and-Compare Programs\\[.25em]
 One quantum program for a hidden point suffices for honest evaluation, yet even
 unbounded quantum pirates can answer two fair challenges jointly with probability
 at most $1/2+\negl(n)$. We prove this for identical and independent questions,
-uniform points, and sources of min-entropy at least an explicit $O(n^3)$ threshold.
+uniform points, and sources meeting an explicit $O(n^3)$ min-entropy
+threshold in each public context.
 A public circuit can precede the point test when the challenge distributions match.
 The encoding uses controlled Pauli operations on a maximally mixed register.
 For different questions we separate two families of singular vectors on a shared
 channel reference and bound the interaction between them by a block inverse.
 Polynomial-modulus learning with errors adds adaptive honest reuse and protects
 arbitrary polynomial-length payloads with a quantum register whose size is
-independent of the payload length. Finally, coherent filtering gives a necessary
-condition for converting such a program into a public-key single decryptor.
+independent of the payload length. For masked decision and recovery the
+splitter and both receivers must be efficient. Finally, coherent filtering
+gives a necessary condition for converting such a program into a public-key
+single decryptor.
 \end{abstract}
 
 \section{Results and security experiments}\label{sec:results}
 
 \begin{theorem}[Information-theoretic one-to-two anti-piracy]\label{thm:stat}
-Let $X$ be an $N$-bit point of conditional min-entropy $k\ge K_0$.
+Let $X$ be an $N$-bit point of min-entropy $k\ge K_0$ in each public context.
 For $h=t=n\ge16$, the threshold $K_0$ in \eqref{eq:parameters} is $O(n^3)$.
 There is an efficient plain-model quantum program for $\ind[x=X]$.
 A hit is exact, and on every fixed input its error is at most
@@ -70,7 +73,12 @@ $2^{-n}+2^{-h}$. From one program, any quantum splitter and two
 noncommunicating receivers, of unrestricted computational power, win with
 probability at most $1/2+\negl(n)$ under either identical or independent
 fair challenges. This bound is optimal up to negligible error. It also holds
-for $\ind[C(v)=X]$ with a public circuit $C$ and the matched challenges below.
+for $\ind[C(v)=X]$ under the matched laws of Proposition~\ref{prop:preimages}.
+More generally, draw the hit-indicator pair with common marginal $p$,
+independently of the target, alternatives, maps, program and strategy
+given the context. Use the questions of Section~\ref{sec:games}, with
+shared or independent alternatives at $00$ (or an independent mixture
+of these laws). Then the upper bound is $\max(p,1-p)+\negl(n)$.
 No computational assumption, random oracle or obfuscator is required.
 \end{theorem}
 
@@ -79,19 +87,25 @@ Assume decisional learning with errors (LWE) against polynomial-size quantum
 tests at the polynomial modulus of \eqref{eq:lwe}. Use the modular map of
 Section~\ref{sec:lwe} with $k\ge K_0$ for the chosen word length.
 An efficient honest caller who knows $X$ and sees the public data may
-choose polynomially many classical queries adaptively. The resulting
+choose polynomially many classical queries adaptively, retaining private
+quantum memory. Its only access to the program is through the designated
+evaluator with classical queries and answers. The resulting
 interaction, including the restored program, has negligible trace distance
 from ideal evaluation.
 For every polynomial $b$ one can return $m\in\bits^b$ on a hit and $\bot$
 otherwise. For $N=\poly(n)$ the required entropy is $K_0=O(n^3\log^2 n)$,
 independent of $b$, as is the number of qubits issued. The joint evaluation
-bound remains information-theoretic. Fix two $b$-bit messages independently
-of $X$ given the public context. Select one with a fair hidden bit.
-Even when both receivers learn $X$ after separation, the probability that
-both efficient receivers identify the bit is at most $1/2+\negl(n)$.
-Their joint recovery probability for an independent uniform message of
-length $b=\omega(\log n)$ is negligible.
-These conclusions extend to the public circuits of Theorem~\ref{thm:stat}.
+bound remains information-theoretic.
+
+For masked decision and recovery the entire strategy (the splitter and
+both receivers) consists of polynomial-size quantum circuits subject to
+the advice and preparation rules of Section~\ref{sec:assumption}.
+Both receivers learn $X$ after separation. For any pair of $b$-bit messages
+fixed independently of $X$ given the public context, the probability
+that both identify an independent fair bit selecting the message is at
+most $1/2+\negl(n)$. For an independent uniform message of length
+$b=\omega(\log n)$, joint recovery is negligible.
+These conclusions extend to public circuits under Proposition~\ref{prop:preimages}.
 \end{theorem}
 
 \begin{theorem}[Coherent-filtering barrier]\label{thm:filter}
@@ -99,10 +113,13 @@ Suppose a public-key single-decryptor scheme supports immediate public
 known-answer trials with negligible honest error. Security with joint
 decision probability at most $1/2+\negl(n)$ requires that its conditional
 average decryption state be inaccessible to efficient public preparation,
-even given the copyable part of an issued key. More generally, polynomial
-domination of this average by an efficiently prepared state up to negligible
-mean trace defect is incompatible with that security. The claim applies to
-shared and independent trials.
+even given the copyable part of an issued key. More generally, let $V$ be
+the full public view of Section~\ref{sec:moment} and $\bar\rho_V$ the
+conditional average. Security rules out an efficient preparation $\sigma_V$
+and a common polynomially bounded $D=D(n)>0$ such that
+$\bar\rho_V\preceq D\sigma_V+\Delta_V$ with $\Delta_V\succeq0$ for every
+view and negligible mean trace defect $\E\tr\Delta_V$.
+The claim applies to shared and independent trials.
 \end{theorem}
 
 The first result turns on how the two questions are correlated. After a
@@ -125,23 +142,31 @@ bound. Fix the public classical context. The target law $\mu$ on $\bits^N$
 satisfies
 $\max_x\mu(x)\le 2^{-k}$ in each such context. All draws below use this same
 conditional law. Context can include the payload for the joint evaluation
-claim. The protection algorithm draws fresh public maps independently of
-the target. Prior quantum advice is independent of the target given the
-context. No efficient sampler for $\mu$ is needed for statistical security.
+claim. Prior advice is independent of the target given the context.
+The protection algorithm draws fresh public maps independently of the
+target and the strategy's initial systems. No efficient sampler for
+$\mu$ is needed for statistical security.
 
-A splitter, modeled by a completely positive trace-preserving channel, receives
-the classical data and the entire issued quantum register. It distributes
+In the statistical games a splitter, modeled by an arbitrary completely
+positive trace-preserving channel, receives the classical data and the
+entire issued quantum register. It distributes
 arbitrary systems to two receivers. After separation each gets one classical
 question, performs a local measurement and replies. They can share
 entanglement in advance. They have no communication after separation, further
 copy, feedback or verification oracle. The referee accepts exactly when
-\emph{both} replies equal the function on their respective questions. For
-strings, $\bot$ is outside the message alphabet. A fixed nonzero payload also
-permits the all-zero string as the miss symbol.
+\emph{both} replies equal the function on their respective questions.
+For masked decision and recovery, Section~\ref{sec:assumption} restricts
+all three circuits. Evaluation and the direct-storage comparisons allow
+arbitrary finite-dimensional strategies.
+
+For strings, $\bot$ is outside the message alphabet. Only for a fixed
+nonzero payload may the all-zero string encode a miss. Keep a distinct
+$\bot$ whenever zero or the empty word is a legal payload.
 
 Let $X,Y,Z$ be independent with law $\mu$. A hit asks $X$ and a fresh draw
-asks an independent alternative. Each row uses one fair coin independent of
-all draws and of the program.
+asks an independent alternative. The referee samples all alternatives
+independently of the protection randomness and the strategy. Each row uses
+one fair coin independent of all draws, maps, the program and the strategy.
 \begin{center}
 \begin{tabular}{@{}lcc@{}}
 \toprule
@@ -153,8 +178,9 @@ Opposite hit indicators & $(X,Z)$ & $(Y,X)$\\
 \bottomrule
 \end{tabular}
 \end{center}
-The \emph{independent} experiment gives each receiver its own fair hit
-indicator and its own independent alternative. Given $X$, their questions
+The \emph{independent} experiment uses two independent fair indicators
+with the same independence from all other data, and an independent
+alternative for each receiver. Given $X$, their questions
 are independent. It is the equal mixture of the last two rows. An accidental
 hit is scored by the true function. Redrawing each alternative until it
 differs from $X$ changes the experiment by at most $2^{1-k}$ by coupling.
@@ -196,11 +222,18 @@ fixed, publicly known message.
 Giving one receiver the intact program and having the other always answer
 yes attains at least $1/2-(2^{-n}+2^{-h})$ in the bit game, by the marginal
 hit probability and a union bound. The same argument works for a known
-payload. If the hit indicators have a common marginal $p$, then the masses
-of $10$ and $01$ agree. Pair these masses, and pair equal amounts of $00$ and
-$11$. When fresh alternatives at $00$ are shared or independent as above,
-the paired part obeys \eqref{eq:win}. The unpaired mass is $|2p-1|$, so the
-leading bound becomes $\max(p,1-p)$.
+payload.
+
+For the biased extension, give both hit indicators marginal $p$ and
+draw the pair independently of $X,Y,Z$, the maps, program and strategy
+given the context. At $00$ use
+$(Y,Y)$ or $(Y,Z)$, allowing an independent coin to choose between them.
+All other cells use the questions in the table. The cell weights satisfy
+$w_{10}=w_{01}$ and $w_{11}-w_{00}=2p-1$. Pair $10$ with $01$ and equal
+amounts of $00$ and $11$. Independence preserves the fair conditional
+laws on each paired part, so \eqref{eq:win} applies there. Scoring the
+remaining mass $|2p-1|$ at one replaces $1/2$ in \eqref{eq:win} by
+$\max(p,1-p)$ with the same error allowance.
 
 The constants in this existence result are large. For $h=t=n$,
 substitution in \eqref{eq:parameters} gives
@@ -226,52 +259,95 @@ the displayed entropy threshold.
 
 \subsection{Relation to prior work}\label{sec:prior}
 
-Aaronson~\cite{aaronson} formulated quantum copy-protection and studied
-point functions as a basic example. In the quantum random oracle model
-(QROM), Coladangelo, Majenz and Poremba~\cite{cmp} proved a nontrivial
-anti-piracy bound for compute-and-compare programs and a negligible-advantage
-guarantee for software leasing. Their work also relates multi-bit points
-to unclonable encryption. Ananth and Kaleoglu~\cite{ak} gave a route from
-unclonable indistinguishability to copy-protection. Ananth, Kaleoglu, Li,
-Liu and Zhandry~\cite{akllz} established unclonable indistinguishability
-and single-bit point protection in the QROM. The two-message experiment here
-is proved directly for the point encoding, with the true input handed to
-each receiver after separation.
+Aaronson~\cite{aaronson} introduced quantum copy-protection and studied
+point functions. We compare the experiments as well as the assumptions.
+Where we cite a full version, section and result numbers refer to it.
 
-Kitagawa and Nishimaki~\cite{kn} obtained one-out-of-many protection for
-single-bit points from LWE. That relaxation tests a randomly selected
-recipient. Our score is a joint event on two recipients of the same split.
-The challenge law also matters. Chevalier, Hermouet and Vu~\cite{chvsemi}
-studied a different law in their semi-quantum work. Their treatment of
-product and identical challenges~\cite{chv} uses two unproved simultaneous
-compute-and-compare obfuscation conjectures, respectively Conjectures~1
-and~2 there. Our circuit reduction needs only public evaluation of $C$ and
-a matching law for its outputs. It gives no secrecy for $C$ itself.
+\paragraph{Who evaluates the program.}
+Broadbent, Jeffery, Lord, Podder and Sundaram~\cite[Definitions~11--13
+and~18, Theorems~19, 23 and~26--28]{BJLPS21} distinguish honest--malicious
+from malicious--malicious copy-protection. Their authentication construction
+gives statistical honest--malicious security and distributional correctness
+for uniform points. One evaluator runs the prescribed algorithm. Each
+independent question hits with probability $1/2$ and otherwise excludes
+the point. Their malicious--malicious correctness conversion assumes
+security in that model. Their secure software leasing (SSL) result for
+compute-and-compare involves return and verification. Theorem~\ref{thm:stat}
+allows two arbitrary evaluators, gives per-fixed-input correctness and
+also treats identical questions. For uniform points the change in the
+product law from allowing accidental hits costs at most $2^{1-N}$.
 
-Coladangelo and Gunn~\cite{cg} develop quantum-state indistinguishability
-obfuscation for broader families of programs. Ananth and Behera~\cite{ab}
-introduce unclonable puncturable obfuscation (UPO). One of their constructions
-uses subexponentially secure post-quantum indistinguishability obfuscation
-(iO) and simultaneous inner-product conjectures. The specialized construction
-here uses neither iO nor a simultaneous obfuscation conjecture. Even the
-computational extensions require only polynomial-time hardness of LWE.
-We make no assertion about general puncturable programs, multiple issued
-copies, arbitrary unmatched alternatives or dense pseudorandom functions.
+\paragraph{Identical challenges in the plain model.}
+Behera, \c{C}akan and Goyal~\cite[Definitions~26--27, Corollary~5 and
+Theorem~27]{bcg} already study the same fair identical point game,
+including true scoring on accidental hits, and matched conditional
+preimages for public circuits. Their trivial point score is
+$1/2+\sum_x\mu(x)^2/2$. Their general constructions give computational
+security from post-quantum indistinguishability obfuscation (iO) and
+quantum-hard LWE for efficiently sampled sources of min-entropy at least
+$\lambda^c$ for a constant $c>0$ in their security parameter $\lambda$.
+Their circuit result uses average conditional min-entropy and an
+efficiently realizable experiment. Their specified
+uniform cases retain iO and allow post-quantum one-way functions in
+place of LWE. Here statistical evaluation needs neither assumption nor
+efficient sampling. We require the entropy threshold in every context,
+match the question laws and prove the independent game separately.
 
-Our work on public-key unclonable encryption~\cite{pw} also uses controlled
-Pauli operations, a binary change of coordinates and a common channel
-reference. Here a candidate input determines the decoding basis. The extra
-translation in \eqref{eq:encoding} gives correctness, and the covariance
-estimate in \eqref{eq:covariance} handles different questions about one
-split. We derive every ingredient used below. All of the preceding
-references serve for comparison only.
+Kitagawa and Nishimaki~\cite[Definition~5.4, Theorems~5.5--5.6 and
+Remark~5.7]{kn} obtain one-out-of-many point protection from LWE,
+testing one randomly selected recipient. They also state a conditional
+joint guarantee for uniform targets and a shared question, either the
+target or a uniform resample. This uses full one-time unclonable
+indistinguishability, quantum homomorphic encryption, compute-and-compare
+obfuscation and equivocal commitments. They omit the separate
+proof of Theorem~5.6. Coladangelo and Gunn~\cite[Section~4.4, Figure~8
+and Theorem~19]{cg} give both receivers the marked and a random candidate
+in the same random order. Here each receiver evaluates one candidate.
+
+\paragraph{Other challenge laws and payloads.}
+In the quantum random oracle model (QROM), Coladangelo, Majenz and
+Poremba~\cite[Sections~5--7]{cmp} obtain a constant gap below one for
+joint copy-protection and negligible advantage for leasing. Their
+public-circuit reduction treats three equally likely branches $10,01,00$
+under statistical or computational matching conditions.
+Section~\ref{sec:cc} proves the transfer for our matched laws, conditional
+preimage pairs and payloads without an efficient inverse sampler for
+statistical security. Ananth and Kaleoglu~\cite[informal Theorem~5 and
+Section~7]{ak} use unclonable indistinguishability and post-quantum
+one-way functions for a special payload consisting of a verification key
+and a signature, with computational correctness. Ananth, Kaleoglu, Li,
+Liu and Zhandry~\cite[Section~6, Lemma~6.13 and Corollary~6.20]{akllz}
+treat product and common-indicator point games in the QROM, with separate
+alternatives in the latter. Our two-message comparison reveals the true
+point after separation and allows arbitrary polynomial-length messages.
+
+Chevalier, Hermouet and Vu~\cite[Section~6.1]{chvsemi} use equally likely
+$10,01,00$ branches, giving leading bound $2/3$ here for matched draws.
+Their product and identical results~\cite[Definitions~26--27 and
+Corollary~4]{chv} assume Conjectures~1 and~2 of that version, respectively,
+alongside post-quantum iO, one-way functions and compute-and-compare
+obfuscation. Ananth and Behera~\cite[Corollaries~91--92]{ab} also
+specialize unclonable puncturable obfuscation to identical point challenges.
+Their concrete hypotheses include subexponential post-quantum iO and
+a simultaneous inner-product conjecture.
+
+\paragraph{Shared ingredients.}
+Our earlier encryption paper (\#389, v1.0.0)~\cite{pw} gives the two-slot
+extension, public matrix stream, shared reference and controlled Pauli
+encoding used below. We identify the corresponding arguments where they
+recur. Here the candidate determines the decoding basis. The extra
+translation in \eqref{eq:encoding} gives correctness, the replacement in
+Section~\ref{sec:extraction} retains the candidate, and the covariance
+calculation and singular subspaces in Section~\ref{sec:independent}
+control different questions about one split. We give the proofs locally.
+Our scope is one issued program with matched challenges.
 
 \section{The program and its evaluation}\label{sec:program}
 
 \subsection{Register layout and protection}
 
 All Hilbert spaces are finite dimensional, with no dimension bound on
-the pirates. We use $A^*$ for the adjoint, $A^{\trans}$ for transpose in
+the statistical adversary. We use $A^*$ for the adjoint, $A^{\trans}$ for transpose in
 the computational basis, $\norm{A}$ for operator norm and
 $\norm{A}_{\hs}^2=\tr(A^*A)$. An effect is an operator $0\preceq A\preceq I$.
 We omit identities on untouched registers. Unless indicated otherwise
@@ -303,8 +379,11 @@ Thus the description uses exactly $L$ bits. The role of the $f_i$ is to
 remove off-diagonal terms in the mean. The $f_{ij}$ will distinguish
 unordered pairs of prefixes in the second moment.
 
-The three registers have lengths $t,s,r$. For a word $u\in\F^t$, define
-the isometry from the two suffix registers by
+The first two registers use the controlled Pauli encoding
+of~\cite[Section~11.2]{pw}. We add a third register for the translation
+$T_z y$ selected by the secondary value. The registers have lengths
+$t,s,r$. For a word $u\in\F^t$, define the isometry from the two suffix
+registers by
 \begin{equation}\label{eq:encoding}
  V_{\lambda,z,u}\ket{\psi}
  =2^{-t/2}\sum_{y\in\F^t}(-1)^{f(y)+u\cdot y}
@@ -376,31 +455,48 @@ outputs is $\sqrt{1-(1-e)^2}\le\sqrt{2e}$ by diagonalizing their difference
 on their span. Discarding the environment and measuring can only decrease
 this distance.
 
-For $Q$ calls, compare hybrids with successively longer ideal prefixes,
-leaving the same real suffix of calls in each adjacent comparison. Trace
-distance contracts under a common channel, since any output effect pulls
-back to an input effect. In the ideal prefix the program is intact, so the
-total distance is bounded by $\sum_{i=1}^Q\sqrt{2\E e_i}$ by concavity,
-with $e_i$ evaluated on the ideal history. This covers fixed lists and
-choices using previous correct answers and randomness independent of the
-public maps. For a caller using the public maps, let $\pi$ be the probability
-of any distinct $F$-collision with $X$ along the ideal path. In each adjacent
-comparison, the input history is classical and the error is at most
-$2^{-n}$ on a noncolliding query. Stopping the comparison at the first
-collision gives the sharper bound
+Let $q$ denote the call budget in this subsection. The caller can keep
+private quantum memory and adapt to the public fields and previous
+answers. Its only program access is through the designated evaluator
+with classical queries and answers. In the ideal process the evaluator
+returns the true answer and leaves the program intact. On each classical
+history of an ideal prefix, conditional also on the issuance data, the
+intact program is independent of the caller's memory. The one-call bound
+therefore holds with that memory present. Trace distance contracts under
+the common continuation, including the caller's adaptive operations,
+since every output effect pulls back to an input effect. Comparing
+successively longer ideal prefixes and using concavity gives
+$\sum_{i=1}^q\sqrt{2\E e_i}$, with errors on ideal histories and zero
+cost for calls after termination.
+
+\paragraph{Abort on the first collision.}
+Let $\tau$ be the first call with $x_i\ne X$ and $F(x_i)=F(X)$, or
+$\infty$ if there is none. This is a stopping time for the classical
+queries given $X,F$. Put $p_{\rm col}=\Pr_{\rm ideal}[\tau\le q]$.
+In both the real and ideal processes, introduce a flag for the analysis
+and abort just before answering call $\tau$. Pad the remaining transcript
+with a fixed abort symbol so the output spaces agree. Compare the two stopped
+processes by using $i$ ideal calls followed by real calls, for
+$i=0,\ldots,q$, with the same stopping rule throughout. Adjacent hybrids
+agree on already stopped histories and on a new abort. On the remaining
+histories the next query is exact or has error at most $2^{-n}$ on
+the intact program. The stopped processes thus have trace distance at
+most $\eta=q\sqrt{2^{1-n}}$, including the flag and all private memory.
+
+Reading the flag gives $p_{\rm real}=\Pr_{\rm real}[\tau\le q]\le
+p_{\rm col}+\eta$. Each original process agrees with its stopped version
+up to its own first collision, so removing the stop costs at most its
+own abort probability. The triangle inequality bounds the distance
+between the original interactions, including the returned program, by
 \[
-                  \pi+Q\sqrt{2^{1-n}} .
+       p_{\rm real}+\eta+p_{\rm col}
+          \le 2p_{\rm col}+2q\sqrt{2^{1-n}} .
 \]
-Formally, use a hybrid with a flag that switches permanently to real
-evaluation upon the first such query. Its distance to the fully ideal
-process is at most $\pi$ by identical evolution up to the switch.
-Comparing this flagged process to the real one costs the per-query
-distance only before the switch. This reasoning allows a caller with
-private quantum memory and classical inputs and answers. The caller uses
-the designated evaluator and has no other access to the evolving program.
 
 \section{Replacing the inner key by a uniform key}\label{sec:extraction}
 
+We adapt the conditional collision calculation of~\cite[Section~3.5]{pw}
+to a possibly nonuniform point and an affine binary hash.
 Fix $F$ and put $Z_F=F(X)$. For $p_z=\Pr[Z_F=z]>0$, the largest
 conditional atom in the fiber at $z$ is at most $2^{-k}/p_z$. The collision
 probability of a distribution is at most its largest atom. Thus
@@ -446,14 +542,16 @@ public data.
 
 Before changing distributions, score every fresh draw as a miss. This
 changes real success by at most $2^{1-k}$, since at most two independent
-alternatives can accidentally hit. For string outputs classify every
-reply other than $\bot$ as yes. Correct recovery of the required outputs
-implies correct classification. We may therefore work with yes/no effects
+alternatives can accidentally hit. If a fixed nonzero payload uses an
+all-zero miss, first relabel that reply as $\bot$. For string outputs
+classify every reply other than $\bot$ as yes. Correct outputs imply
+correct classification. We may therefore work with yes/no effects
 and scores determined by the branches, including on artificial records.
 
 \paragraph{A second averaging identity.}
-For fixed $z,u$ and uniform $\lambda$, every off-diagonal prefix block
-of $\rho_{\lambda,z,u}$ vanishes in expectation by the independent linear
+As in the two-register calculation of~\cite[Section~11.2]{pw}, for
+fixed $z,u$ and uniform $\lambda$, every off-diagonal prefix block of
+$\rho_{\lambda,z,u}$ vanishes in expectation by the independent linear
 coefficients of $f$. Each diagonal block is $I_{2^{s+r}}/d$. Hence
 \[
                     \E_\lambda\rho_{\lambda,z,u}=I/d .
@@ -466,6 +564,7 @@ the identical experiment.
 
 \subsection{One reference for both receivers}\label{sec:reference}
 
+We use the shared Choi reference of~\cite[Section~2.3]{pw}.
 Let $\Phi$ denote the splitter with public data fixed and local registers
 $\mathcal B,\mathcal C$ as outputs. On a reference and the input, put
 $\ket{\Gamma}=d^{-1/2}\sum_{i=1}^d\ket{i,i}$. Write $\Omega$ for the
@@ -477,6 +576,11 @@ gives for every effect $E$ on the outputs
        =\tr\bigl[(d\rho^{\trans}\otimes E)\Omega\bigr].
 \end{equation}
 In particular all local and joint scores use this same $\Omega$.
+
+For $R=I$ the next lemma is the conditional overlap inequality of
+Ananth, Ragavan and Sahai~\cite[Lemma~4.5]{ars}, also used
+in~\cite[Section~2.3]{pw}. We allow an arbitrary reference matrix and
+track the cost of ordered tensor expansions for Section~\ref{sec:independent}.
 
 \begin{lemma}[Products on a shared reference]\label{lem:product}
 Let $U=(U_{ij})$ and $V=(V_{j\ell})$ be indexed by the reference basis,
@@ -512,6 +616,20 @@ on expanding products in order. Absolutely summable representations follow
 by norm convergence.
 
 \subsection{A disagreement inequality}\label{sec:disagree}
+
+On qubit spaces \eqref{eq:binary} is the uniform-index case of
+Behera, \c{C}akan and Goyal~\cite[Lemma~11]{bcg}, since the collision
+probability is $1/m_0$. We give the argument of~\cite[Section~11.1]{pw}
+for any admissible finite dimension and include joint classical questions.
+The insertion of agreement powers and the disagreement estimate follow
+Ananth, Ragavan and Sahai~\cite[Propositions~4.6 and~4.11]{ars}.
+For related bounds using a regularized inverse see
+Ragavan~\cite[Section~5, Corollary~5.7 and Theorem~6.2]{rag}.
+Bhattacharyya, Broadbent and Culf~\cite[Theorems~1, 2 and~5]{bbc}
+reduce arbitrary messages to one bit for Clifford encryption and bound
+binary games by observable overlap. Their encryption game releases the
+key after separation. In point evaluation the questions determine the
+candidate keys, which can differ.
 
 \begin{lemma}\label{lem:binary}
 Let $P_1,\ldots,P_{m_0}$ be traceless Hermitian unitaries on dimension
@@ -569,6 +687,10 @@ Averaging their bounds proves the assertion.
 \end{proof}
 
 \subsection{Comparing two entire words}\label{sec:pair}
+
+We use the change of coordinates for a whole pair and the Pauli sign
+correction of~\cite[Section~11.2]{pw}. At fixed $z$ the last translation
+can be appended independently of the inner key.
 
 \begin{lemma}\label{lem:pair}
 Fix $z$ and any two words $u_0,u_1\in\F^t$. Give the channel
@@ -721,8 +843,8 @@ $W\preceq S,T$ and $W\succeq S+T-I$. We have $\norm U,\norm V\le1$ and
 $[D,E]=[U,E]=[V,D]=0$. The pairs $S,T$ and $U,D$ need not commute.
 
 The column and row bounds of Lemma~\ref{lem:product} hold for $U,V$
-in either order with $b=b'=\beta$. To see this, dualize
-\eqref{eq:covariance} by scalar Cauchy--Schwarz to obtain
+in either order with $b=b'=\beta$. Apply the covariance duality argument
+of~\cite[Section~2.3]{pw} to \eqref{eq:covariance}. Scalar Cauchy--Schwarz gives
 \[
  \sum_{ij}\big|\E (F_\omega)_{ij}a(\omega)\big|^2
                 \le\beta\,\E |a(\omega)|^2 .
@@ -980,8 +1102,9 @@ part of Theorem~\ref{thm:stat}, including the direct string variant.
 
 \section{Polynomial-modulus LWE and adaptive honest reuse}\label{sec:lwe}
 
-\subsection{The computational hypothesis}
+\subsection{The computational hypothesis}\label{sec:assumption}
 
+Adapt the modulus choice of~\cite[Section~3.2]{pw} to both lengths.
 Let $w=\lceil\log_2(\max(n,N))\rceil$, $a=12w$, $q=2^a$ and $h=na$.
 We use decisional LWE~\cite{reg} with a uniform secret $v\in\Zq^n$, a uniform matrix
 $M$ independent of $v$, and independent integer errors of mass proportional
@@ -1000,13 +1123,18 @@ needed rows suffices. All lengths in these comparisons are polynomial in
 $n$, and $\max(n,N)^{12}\le q<(2\max(n,N))^{12}$. We require no
 subexponential hardness.
 
-The nonuniform convention allows fixed polynomial-size classical points,
-messages and circuits in the advice. Auxiliary quantum states in these
-comparisons must be efficiently preparable in the same model. For uniform
-callers, size families and efficient joint samplers for the classical
-inputs to the reduction, the uniform assumption suffices. These
-restrictions concern only the computational comparisons.
-Equation~\eqref{eq:win} admits arbitrary finite strategies.
+In masked decision and recovery, the splitter and both receivers form
+one polynomial-size quantum strategy. The same efficiency convention
+applies to the adaptive honest caller. Nonuniform circuits may use
+polynomial-length classical advice. All auxiliary quantum states,
+including prior entanglement, must be efficiently preparable in this
+model. The reduction may include fixed classical points, messages and
+circuits in its advice for a computational comparison. This gives the
+splitter no extra information about the sampled target. For uniform
+strategies, callers and size families with efficient joint samplers for
+the classical inputs to the reduction, the uniform assumption suffices.
+Equation~\eqref{eq:win} and the direct-storage decision and recovery
+bounds admit arbitrary finite-dimensional strategies.
 
 \subsection{A public map for adaptively chosen queries}
 
@@ -1045,9 +1173,10 @@ against an ideal evaluator answering from $X$ and the payload. This
 experiment can supply $X$ to the caller. On the first distinct query
 colliding with $X$ under $F$, output that query and $X$. All answers
 before this event are efficient classical functions of the inputs, so
-\eqref{eq:collision} applies to the probability of the event for the
-entire ideal interaction. Section~\ref{sec:restore} now gives distance at
-most $\pi+Q\sqrt{2^{1-n}}$, negligible for polynomial $Q$. This proves
+\eqref{eq:collision} applies once with $\pi=p_{\rm col}$ for the
+entire ideal interaction. Write $Q$ for the call budget to distinguish
+it from the modulus $q$. Section~\ref{sec:restore} now gives distance at
+most $2p_{\rm col}+2Q\sqrt{2^{1-n}}$, negligible for polynomial $Q$. This proves
 adaptive honest reuse in Theorem~\ref{thm:lwe}. It gives no restoration
 guarantee following arbitrary tampering.
 
@@ -1062,6 +1191,9 @@ that comparison.
 
 \subsection{A finite stream generator}\label{sec:generator}
 
+We use the fixed-tape sampler, public matrix stream and step comparison
+of~\cite[Sections~3.2--3.4]{pw}, with $w$ now accounting for $N$ as well
+as $n$. The state and emission lengths have the same formulas in $w$.
 Let $p=4n$ and $c_0=2w+2$ with the parameters of Section~\ref{sec:lwe}.
 Publish an independent uniform matrix $M_G\in\Zq^{p\times n}$. The internal
 state length and emission length are
@@ -1138,6 +1270,9 @@ sides and multiplying back by $l$ costs at most $l\,2^{1-2n}$ extra in
 
 \subsection{Two-slot masking and the decision bound}\label{sec:slots}
 
+Apply the two-slot length extension of~\cite[Section~2.2]{pw} to the
+selector and seed, adding $n$ check bits for point evaluation. The same
+slot and seed format compresses labels in~\cite[Section~7.2]{pw}.
 Take $t=n+1+\kappa$ in \eqref{eq:parameters}. Given $m\in\bits^b$,
 draw an independent fair $j\in\bits$ and uniform $s_*\in\bits^\kappa$.
 Use \eqref{eq:encoding} with
@@ -1158,21 +1293,27 @@ $s=O(n^2\log n)$ and $K_0=O(n^3\log^2 n)$, all independent of $b$.
 
 \paragraph{Decision with two genuine openings.}
 Fix equal-length messages $m_0,m_1$ independently of $X$ given the context.
-A fair hidden bit $a'$ selects $m_{a'}$. The pair can be public. After
-splitting the program, both receivers are given $X$ and each must identify
-$a'$. With the computational conventions of Section~\ref{sec:lwe}, their
-joint probability satisfies
+An independent fair bit $a'$ selects $m_{a'}$. The pair can be public.
+After separation both receivers learn $X$ and each must identify $a'$.
+For a polynomial-size quantum splitter and two polynomial-size quantum
+receivers with the advice and preparation rules of
+Section~\ref{sec:assumption}, their joint probability satisfies
 \begin{equation}\label{eq:slots}
  p_{\mathrm{dec}}\le
  \tfrac12+\tfrac12\sqrt{2^{1-s}}+\Delta+
             l\bigl(\Adv_{\lwe}+\nu+2^{1-2n}\bigr).
 \end{equation}
 
-To prove \eqref{eq:slots}, replace the uniform unused slot by the other
-message masked with an independent stream. This uses \eqref{eq:stream}
+We use the unused-slot replacement and random permutation of the two
+genuine openings from~\cite[Section~2.2]{pw}. Compare also the inactive
+slot replacement in~\cite[Section~7.3]{pw}. To prove \eqref{eq:slots},
+replace the uniform unused slot by the other message masked with an
+independent stream. This uses \eqref{eq:stream}
 in reverse. The test chooses the hidden bit, the actual slot and its
-private string, prepares the quantum program, simulates both receivers
-and tests their joint score. The extra stream input occurs nowhere else.
+private string, prepares the quantum program and runs the splitter on
+it and the public fields, including both slots. It gives $X$ to both
+receivers, runs their local circuits and tests their joint score. The
+extra stream input occurs nowhere else.
 For a distribution of points independent of $M_G$, a nonuniform bound on
 this transition follows by averaging its signed gap over points and
 bounding it by the maximum absolute gap for a fixed point in the advice.
@@ -1188,17 +1329,21 @@ and two independent strings $s_0,s_1$. The equivalent description is
 At fixed $\pi,s_0,s_1,M_G,m_0,m_1$ the classical fields are independent
 of the hidden bit. Its only occurrence is the choice of $u_{a'}$.
 There is one target draw, so \eqref{eq:extract} costs only $\Delta$.
-In the ideal law fix $z$ and use \eqref{eq:pair} with $u_0,u_1$.
+In the ideal law fix $z$ and use the whole-pair comparison
+\eqref{eq:pair}, adapted from~\cite[Section~11.2]{pw}, with $u_0,u_1$.
 The full point has a conditional law given $\lambda,z$ independent of
 $a'$, exactly the extra information allowed in Lemma~\ref{lem:pair}.
 This proves \eqref{eq:slots}. For direct storage use $u_i=0^n\cat m_i$
-and omit the entire term multiplied by $l$. That bound holds against
-unbounded receivers.
+and omit the entire term multiplied by $l$. That bound holds for an
+unrestricted finite-dimensional splitter and receivers.
 
 \subsection{Joint recovery of a whole message}\label{sec:recovery}
 
 Let the payload be an independent draw from a public distribution
-$\mathcal M$ with largest atom $\gamma$. Write $r_*$ for the probability
+$\mathcal M$ with largest atom $\gamma$. For masking, the splitter and
+both receivers are polynomial-size quantum circuits under
+Section~\ref{sec:assumption}. Direct storage permits arbitrary finite
+strategies. Write $r_*$ for the probability
 that both receivers recover it in full after learning $X$. Let $\eta_*$
 be the excess above $1/2$ on the right of \eqref{eq:slots}, with the
 appropriate omission for direct storage. Then
@@ -1211,8 +1356,9 @@ zero precisely when its output equals $m_0$. Conditional on branch zero
 their joint success is $r_*$. On branch one their two outputs together
 are independent of $m_0$. The probability that either equals $m_0$ is
 at most $2\gamma$ by a union bound. Thus
-$(r_*+1-2\gamma)/2\le1/2+\eta_*$. The comparison averages over the message
-pair, or uses a maximum over fixed pairs with classical advice. There is
+$(r_*+1-2\gamma)/2\le1/2+\eta_*$. For masking use an efficient joint
+sampler in the uniform reduction, or bound $\eta_*$ uniformly over
+fixed message pairs with classical advice. There is
 no loss proportional to the size of the message space. In particular
 $\gamma=2^{-b}$ gives negligible joint recovery for $b=\omega(\log n)$.
 The decision guarantee still applies to short messages, for which exact
@@ -1228,7 +1374,9 @@ bits. The bit and string programs protect, respectively,
        \begin{cases}m&\text{if }C(v)=X,\\
                      \bot&\text{otherwise.}\end{cases}
 \]
-Issue $C$ and the point program for $X$. Reversibly compute $C(v)$, call
+Following the public-circuit composition of
+Coladangelo, Majenz and Poremba~\cite[Construction~4 and Theorem~7]{cmp},
+issue $C$ and the point program for $X$. Reversibly compute $C(v)$, call
 the point evaluator and clear the scratch. Distinct preimages in the same
 fiber require the same answer. In particular the collision event in the
 adaptive analysis concerns a value $C(v)\ne X$ with $F(C(v))=F(X)$.
@@ -1237,15 +1385,34 @@ The value $C(v)$ itself is available to the reduction.
 \begin{proposition}[Matched preimage challenges]\label{prop:preimages}
 Condition on $C$ and any public context. Let $\mathcal D$ be a law on
 inputs, $\mu=C_*\mathcal D$ its image law, and assume
-$\max_x\mu(x)\le2^{-K_0}$. Draw $X\sim\mu$. Use the games of
-Section~\ref{sec:games} on output values. For each record of value $x$,
-present a preimage with conditional law $\mathcal D(\cdot\mid C(v)=x)$.
-For a shared record one may sample a pair of preimages with those marginals
-and deliver one to each receiver. In the identical comparison use the same
-conditional pair law in both branches. Distinct records use independent
-randomness. Then \eqref{eq:win} holds with $k$ the conditional min-entropy
-of the output law. The decision and recovery bounds hold with preimages
-of the true point under the corresponding sampling hypotheses.
+$\max_x\mu(x)\le2^{-K_0}$. Draw $X\sim\mu$ and play the games of
+Section~\ref{sec:games} on output values. For each $x$ of positive mass
+write $\mathcal D_x=\mathcal D(\cdot\mid C(v)=x)$. Give a single
+recipient a sample from $\mathcal D_x$. For a shared record fix a
+coupling $K_x$ of $\mathcal D_x$ with itself and deliver one component
+to each receiver. Given $x,C$ and the allowed public context, sample
+the pair from this fixed \emph{joint} law independently of the branch,
+hidden decision bit, hidden payload, private program randomness, public
+maps and strategy. Use the same kernel
+on both branches of the identical comparison. Distinct draws use
+independent randomness, even when their values coincide.
+
+For literally identical inputs use the diagonal coupling. For independent
+inputs conditional on $X$ in the independent game, use
+$K_X=\mathcal D_X\otimes\mathcal D_X$ on a double hit. Reusing a preimage
+there gives a correlated game also covered by the bound. For the fair
+games \eqref{eq:win} holds with $k$ the conditional min-entropy of the
+output law. The biased extension
+of Theorem~\ref{thm:stat} uses the same independence of the indicator pair
+from the underlying draws, maps, program and strategy.
+
+The decision and recovery bounds also hold with such a pair of preimages
+of $X$. For masked payloads the splitter and both receivers must be
+polynomial-size quantum circuits under Section~\ref{sec:assumption}.
+The computational comparison requires efficient joint classical sampling
+or permitted classical advice for that transition. Statistical evaluation
+and direct storage require neither efficient inversion nor efficient
+strategies.
 \end{proposition}
 
 \begin{proof}
@@ -1260,11 +1427,14 @@ Lemma~\ref{lem:pair} still applies. For the other games take the local
 effects in \eqref{eq:operators} to depend on the augmented records.
 The marginal encoding has unchanged covariance, and the independent
 alternatives still contribute their separate averages. This preserves
-\eqref{eq:opposite} and \eqref{eq:separation}. For the payload comparison
-the new fields are independent of the hidden bit given the point.
-The stream comparison must be able to generate the joint classical
-experiment, or to fix the appropriate classical data in advice for that
-transition alone. This proves the proposition and completes
+\eqref{eq:opposite} and \eqref{eq:separation}. In decision the joint
+kernel, including any correlation between the two questions, is the same
+for either bit given the point, as required by Lemma~\ref{lem:pair}.
+For recovery, keep the kernel fixed when drawing the message pair and
+withhold that pair from the recovery strategy. The questions then give
+no information about the unused message. After the stream comparison
+restore the full joint law before applying
+\eqref{eq:extract}. This proves the proposition and completes
 Theorems~\ref{thm:stat} and~\ref{thm:lwe}.
 \end{proof}
 
@@ -1336,7 +1506,8 @@ Markov's inequality at $(m\alpha)^{2p}$ proves \eqref{eq:calibration}.
 
 Take $p=b+n$, $\alpha=1/16$ and $m$ the least power of two at least
 $48p/\alpha^2$. Then $\chi\le p\,2^{b-4p}$ is negligible for polynomial
-$b$. In the public case use $\chi=0$ throughout.
+$b$. The list application assumes this many pre-separation trials are
+permitted. In the public case use $\chi=0$ throughout.
 
 \subsection{A necessary moment condition}\label{sec:moment}
 
@@ -1385,25 +1556,35 @@ the two correctness events.
 
 \subsection{Conditional averages and the scope of the barrier}\label{sec:averages}
 
-Let $\bar\rho_V=\E[\rho\mid V]$. Suppose the following domination holds
-pointwise with the same $D>0$ for all views at a given $n$.
+Let $\bar\rho_V=\E[\rho\mid V]$. Take the same $D>0$ for all views at a
+given $n$. Require a positive semidefinite defect in every view, with
+only its trace bound averaged over $V$.
 \[
        \bar\rho_V\preceq D\sigma_V+\Delta_V,\qquad
+       \Delta_V\succeq0\quad\text{for every }V,\qquad
        \E\tr\Delta_V\le\zeta .
 \]
 The mean honest score on the known trials is $1-\epsilon$, including in
 the list case by conditional independence. Since $\widehat F$ is determined
 by $V$ this gives $\E\tr(\bar\rho_V\widehat F)=1-\epsilon$. For
 $z\in[0,1]$ we have $1-z^{2n+1}\le(2n+1)(1-z)$ by summing the geometric
-series. Applying this inequality to $\widehat F$ and then using domination
-against the positive contraction $\widehat F^{2n+1}$ yields
+series. Thus $T=\widehat F^{2n+1}$ satisfies
+$\E\tr(T\bar\rho_V)\ge1-(2n+1)\epsilon$. Since $0\preceq T\preceq I$,
+\[
+ \tr(T\bar\rho_V)\le D\tr(T\sigma_V)+\tr(T\Delta_V),\qquad
+ \tr(T\Delta_V)=\tr(\Delta_V^{1/2}T\Delta_V^{1/2})\le\tr\Delta_V .
+\]
+The last step uses positivity of $\Delta_V$ and requires no commutation.
+Indeed, a signed trace bound alone would admit
+$\Delta_V=\bar\rho_V-\sigma_V$ at $D=1$, $\zeta=0$ for any two states.
+Taking expectations with the positive defect gives
 \begin{equation}\label{eq:domination}
        \E\tr(\sigma_V\widehat F^{2n+1})
                 \ge\frac{1-(2n+1)\epsilon-\zeta}{D} .
 \end{equation}
 A polynomial $D$ and an inverse-polynomial positive numerator contradict
-\eqref{eq:moment}. Exact preparation gives $D=1$ and $\zeta=0$. For a
-trace-distance approximation take $\Delta_V=(\bar\rho_V-\sigma_V)_+$.
+\eqref{eq:moment}. Exact preparation gives $D=1$ and $\Delta_V=0$. For a
+trace-distance approximation take $D=1$ and $\Delta_V=(\bar\rho_V-\sigma_V)_+$.
 Its trace equals the trace distance because the two states have equal
 trace. This proves Theorem~\ref{thm:filter}.
 
@@ -1444,8 +1625,8 @@ At a fixed secret setup $K$, sample independent records $Z=(D,X)$, where
 $D$ contains all fields visible to the reader and $X$ is an $a_X$-bit
 label. Let $\mathcal L$ be a list of $m$ such records, $Z_*$ an additional
 marked record and $Z'=(D',X')$ a fresh one. The laws are conditional on
-the same setup. Suppose that for every polynomial $m$ and efficient
-quantum algorithm $\mathcal A$,
+the same setup. Suppose that for every positive polynomially bounded
+list size $m=m(n)$ and efficient quantum algorithm $\mathcal A$,
 \begin{equation}\label{eq:records}
        \Pr[\mathcal A(\mathcal L,Z_*,D')=X']
                    \le 2^{-a_X}+\negl(n).
@@ -1453,9 +1634,9 @@ quantum algorithm $\mathcal A$,
 The probability includes the random setup. Public parameters are implicit
 and all old labels and the full marked record are available.
 
-Suppose an honest $b$-qubit key, issued independently of the list given
-setup, lets a public reader output a new label from its descriptor with
-mean error $\epsilon$. Consider a simulation of
+Suppose an honest key of $b=\poly(n)$ qubits, issued independently of
+the list given setup, lets an efficient public quantum reader output a
+new label from its descriptor with mean error $\epsilon$. Consider a simulation of
 $(\mathcal L,Z_*,\mathsf{Issue}(K))$ with the same real records and a
 replacement key. The simulator may also receive private information.
 Let $\tau$ be its output state at fixed setup, list and mark, averaging
@@ -1465,9 +1646,12 @@ uniform old record, run the reader on the key and its descriptor, and
 compare the answer to its label. This test uses no fresh record.
 
 \begin{proposition}\label{prop:simulation}
-Let $\sigma$ be any efficient preparation from $(\mathcal L,Z_*)$ and
-public resources. Suppose $\tau\preceq D_0\sigma+\Delta_0$ pointwise
-with $\Delta_0\succeq0$ and $\E\tr\Delta_0\le\zeta_0$. Then
+Assume \eqref{eq:records} and the efficient public reader above. For a
+permitted positive polynomial list size $m$, take integers $1\le p\le m$
+and $\alpha>0$. Let $\sigma$ be any state efficiently preparable from
+$(\mathcal L,Z_*)$ and the public parameters. Fix $D_0=D_0(n)\ge0$
+across all views at each size. Suppose $\tau\preceq D_0\sigma+\Delta_0$
+pointwise with $\Delta_0\succeq0$ and $\E\tr\Delta_0\le\zeta_0$. Then
 \begin{equation}\label{eq:simulation}
  1-\epsilon-\xi-\alpha-p\,2^b\left(\frac{3p}{m\alpha^2}\right)^p-\zeta_0
           \le D_0\bigl(2^{-a_X}+\negl(n)\bigr).
@@ -1482,23 +1666,28 @@ specified comparison. Lemma~\ref{lem:calibration} applies to the whole
 operator and hence to the list-dependent $\tau$. It gives
 $\E\tr(F\tau)\ge1-\epsilon-\xi-\alpha-\chi$. Domination bounds the same
 expectation above by $D_0\E\tr(F\sigma)+\zeta_0$. The experiment of
-\eqref{eq:records} can prepare $\sigma$ and run the reader on $D'$.
-This bounds $\E\tr(F\sigma)$ as required. Only this last expectation
+\eqref{eq:records} can efficiently prepare $\sigma$ and run the public
+reader on $D'$. This bounds $\E\tr(F\sigma)$ as required. Only this last expectation
 uses the additional fresh record. The assumed simulation comparison
 itself involves just the old list and the mark.
 \end{proof}
 
-For $a_X=\omega(\log n)$ and negligible $\epsilon,\xi$, choosing $p=b+n$
-and $m$ as in Section~\ref{sec:calibration} for any inverse-polynomial
-$\alpha$ shows that polynomial $D_0$ forces
-$\zeta_0\ge1-\alpha-o(1)$.
+For $a_X=\omega(\log n)$ and negligible $\epsilon,\xi$, choose $p=b+n$
+and any inverse-polynomial $\alpha>0$. If the permitted budget includes
+a polynomial $m\ge\max\{p,48p/\alpha^2\}$ and the accuracy holds at that
+length, polynomial $D_0$ forces $\zeta_0\ge1-\alpha-o(1)$.
 
 \paragraph{Communication into the public part of the simulator.}
-Suppose the key is output on the public side, which has $(\mathcal L,Z_*)$.
-Allow efficiently prepared prior entanglement independent of the secrets,
-arbitrary polynomial communication to the private side, and in the other
-direction at most $c$ classical bits and $v$ qubits on a fixed schedule.
-Then one may take $D_0=2^{c+2v}$ and $\zeta_0=0$.
+Suppose the public side outputs the key and uses polynomial-time quantum
+operations. Its initial resources must be efficiently preparable from
+$(\mathcal L,Z_*)$ and public parameters, allowing prior entanglement
+prepared efficiently and independently of the secrets. Use a fixed,
+publicly simulable polynomial schedule of message directions, types and
+lengths. Allow polynomial communication to the private side and at most
+$c$ classical bits and $v$ qubits back, with no other incoming information.
+The budgets are common to all views at each size. The private side may
+use arbitrary trace-preserving quantum channels. Then $D_0=2^{c+2v}$
+and $\zeta_0=0$ suffice.
 
 Indeed let $\rho$ be the public marginal before an incoming message of
 dimension $d_1$. For a classical message the subnormalized conditional
@@ -1512,10 +1701,16 @@ $d_1\sum_i\ip{x_i}{\omega_{ii}x_i}$. Since $\omega_{ii}\preceq\rho$,
 the joint state is at most $d_1^2(\rho\otimes I/d_1)$.
 Private trace-preserving operations preserve the previous public marginal.
 Public channels and partial traces preserve positive order. Induction thus
-compares the true output to the efficient public simulation that supplies
-independent uniform messages in every incoming slot, with the claimed
-factor. With superlogarithmic labels and the stated accuracy,
-\eqref{eq:simulation} requires $c+2v=\omega(\log n)$. A state efficiently
+compares the true output to the public simulation that supplies
+independent uniform classical messages or maximally mixed quantum
+messages in the incoming slots. By the public efficiency and schedule
+assumptions this prepares an admissible $\sigma$ in \eqref{eq:simulation}.
+
+For $a_X=\omega(\log n)$ take $p=b+n$, $\alpha=1/16$ and a permitted
+polynomial list length $m\ge48p/\alpha^2$. Require negligible
+$\epsilon,\xi$ at this length. Then $c+2v=\omega(\log n)$, since on any
+subsequence with $c+2v=O(\log n)$ the right side of \eqref{eq:simulation}
+would vanish while the left tends to $1-\alpha$. A state efficiently
 generated from the full mark alone costs no private communication in this
 model. The estimate leaves unrestricted private credentials open.
 
@@ -1530,7 +1725,8 @@ hold with $w=\lceil\log_2 n\rceil$ if \eqref{eq:lwe} is taken at that
 size with $l_0$ rows.
 
 \paragraph{Encrypting a bit.}
-Use the subset-sum encryption method of Regev~\cite{reg}.
+Use the subset-sum encryption method of Regev~\cite{reg} with the
+bounded sampler and bit comparison of~\cite[Sections~3.3--3.5]{pw}.
 The public matrix is $A=[M\mid Mv+e]\bmod q$ with $l_0$ rows,
 using the sampler of \eqref{eq:sampler} with $l_0$ in place of $p$.
 For a bit $\mu'$ draw a uniform $r'\in\bits^{l_0}$ and output
@@ -1556,6 +1752,7 @@ augmented matrix then restored. Other encryptions using the very same
 public key can be generated by the comparison circuit with fresh coins.
 
 \paragraph{Records.}
+As in~\cite[Sections~3.4--3.5]{pw}, include the matrix in the tape.
 A uniform tape $W_0$ can be expanded to any polynomial output length by
 parsing it as a uniform $M_G$ and a uniform $\kappa$-bit string, then
 outputting the serialization of $M_G$ followed by the stream of
@@ -1563,6 +1760,10 @@ Section~\ref{sec:generator}. Truncate to the required length. The initial
 matrix bits have the correct uniform law, and \eqref{eq:stream} compares
 the rest to independent uniform bits.
 
+The paired public keys and the change to encryptions of zero below
+parallel the selector keys and unused-branch comparison
+in~\cite[Sections~7.1 and~7.3]{pw}. Here the address selects keys for a
+fresh record and the comparison releases no private key.
 For each position of a polynomial-length address generate two independent
 bit key pairs. A record draws a fresh address and an independent $W_0$.
 At every position the address bit selects one public key. Include in $D$
@@ -1586,7 +1787,9 @@ concerns the classical records alone.
 The point games deliberately supply hits. Under an independent input from
 $\mathcal D$, a particular target has mass at most $2^{-k}$, irrespective
 of how many preimages it has. A public default off this fiber does not
-give a balanced pseudorandom bit. For a dense bit program, honest
+give a balanced pseudorandom bit. Sattath and Wyborski~\cite{sw} use
+balanced binary functions for their symmetric decryptor application.
+For a dense bit program, honest
 restoration would let a holder build a labeled table on $m$ fresh
 independent queries at distance at most $m\sqrt{2\epsilon}$ from an
 ideal table and intact state. If the conditional mean were efficiently
@@ -1596,20 +1799,22 @@ for all polynomial budgets have different quantifiers. The calibration
 argument respects the permitted number of trials in each case.
 
 \section*{Reproducibility}
-The accompanying source package (\repo) includes a deterministic verifier
-using integer and rational arithmetic. Its eight tests check finite instances of the parameter
-inequalities, modular and affine maps, quantum encoding, change of
-coordinates, joint channel scores, block inverse, distribution comparisons
-and message recovery. These computations are regression tests. The
+The source package (\repo, version 1.0.1) includes a deterministic
+verifier using integer and rational arithmetic. Its nine groups check
+finite instances of parameter inequalities, modular and affine maps,
+quantum encoding, changes of coordinates, joint channel scores, block
+inverses, distribution comparisons, the positive defect condition in
+\eqref{eq:domination} and message recovery. These are regression tests. The
 dimension-independent claims follow from the proofs above, and
 \eqref{eq:lwe} remains an assumption.
 
 \section*{Author contributions and AI disclosure}
 Qian Peng and Peiwei Wu conceived the research program, formulated the algorithmic framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
 
-\begin{thebibliography}{AKLLZ22}
+\begin{thebibliography}{BJLPS21}
 \small
-\setlength{\itemsep}{.45em}
+\setlength{\itemsep}{.25em plus .1em minus .1em}
+\setlength{\parsep}{0pt}
 
 \bibitem[Aar09]{aaronson}
 Scott Aaronson.
@@ -1622,18 +1827,44 @@ Prabhanjan Ananth and Amit Behera.
 \href{https://doi.org/10.1007/978-3-031-68394-7_1}{A modular approach to unclonable cryptography}.
 In \emph{Advances in Cryptology---CRYPTO 2024}, Part VII,
 LNCS 14926, pp.~3--37, 2024.
+Full version \href{https://arxiv.org/abs/2311.11890v3}{arXiv:2311.11890v3}.
 
 \bibitem[AK21]{ak}
 Prabhanjan Ananth and Fatih Kaleoglu.
 \href{https://doi.org/10.1007/978-3-030-90459-3_11}{Unclonable encryption, revisited}.
 In \emph{Theory of Cryptography (TCC 2021)}, Part I,
 LNCS 13042, pp.~299--329, 2021.
+Full version \href{https://arxiv.org/abs/2103.15009v2}{arXiv:2103.15009v2}.
 
 \bibitem[AKLLZ22]{akllz}
 Prabhanjan Ananth, Fatih Kaleoglu, Xingjian Li, Qipeng Liu and Mark Zhandry.
 \href{https://doi.org/10.1007/978-3-031-15979-4_8}{On the feasibility of unclonable encryption, and more}.
 In \emph{Advances in Cryptology---CRYPTO 2022}, Part II,
 LNCS 13508, pp.~212--241, 2022.
+Full version \href{https://arxiv.org/abs/2207.06589}{arXiv:2207.06589}.
+
+\bibitem[ARS26]{ars}
+Prabhanjan Ananth, Seyoon Ragavan and Amit Sahai.
+Unconditional unclonable encryption.
+\href{https://arxiv.org/abs/2607.21551v4}{arXiv:2607.21551v4}, 2026.
+
+\bibitem[BCG26]{bcg}
+Amit Behera, Alper \c{C}akan and Vipul Goyal.
+Decisional monogamy-of-entanglement for coset states and applications to
+unclonable cryptography with correlated challenges.
+\href{https://arxiv.org/abs/2608.18841v2}{arXiv:2608.18841v2}, 2026.
+
+\bibitem[BBC26]{bbc}
+Archishna Bhattacharyya, Anne Broadbent and Eric Culf.
+Unconditional uncloneable encryption of arbitrary messages.
+\href{https://arxiv.org/abs/2607.28561v2}{arXiv:2607.28561v2}, 2026.
+
+\bibitem[BJLPS21]{BJLPS21}
+Anne Broadbent, Stacey Jeffery, S\'ebastien Lord, Supartha Podder and Aarthi Sundaram.
+\href{https://doi.org/10.1007/978-3-030-90459-3_4}{Secure software leasing without assumptions}.
+In \emph{Theory of Cryptography (TCC 2021)}, Part I,
+LNCS 13042, pp.~90--120, 2021.
+\href{https://arxiv.org/abs/2101.12739}{arXiv:2101.12739}.
 
 \bibitem[CHV23a]{chvsemi}
 C\'eline Chevalier, Paul Hermouet and Quoc-Huy Vu.
@@ -1643,20 +1874,21 @@ pp.~155--182, 2023.
 
 \bibitem[CHV23b]{chv}
 C\'eline Chevalier, Paul Hermouet and Quoc-Huy Vu.
-\href{https://arxiv.org/abs/2311.16663}{Towards unclonable cryptography in the plain model}.
-arXiv:2311.16663, 2023, revised May 2024.
+\href{https://arxiv.org/abs/2311.16663v4}{Towards unclonable cryptography in the plain model}.
+arXiv:2311.16663v4, 2023, revised May 2024.
 
-\bibitem[CG24]{cg}
+\bibitem[CG23]{cg}
 Andrea Coladangelo and Sam Gunn.
 \href{https://doi.org/10.1145/3618260.3649779}{How to use quantum indistinguishability obfuscation}.
 In \emph{56th ACM Symposium on Theory of Computing (STOC)},
 pp.~1003--1008, 2024.
+Full version \href{https://arxiv.org/abs/2311.07794v3}{arXiv:2311.07794v3}, first circulated in 2023.
 
 \bibitem[CMP20]{cmp}
 Andrea Coladangelo, Christian Majenz and Alexander Poremba.
 \href{https://doi.org/10.22331/q-2024-05-02-1330}{Quantum copy-protection of compute-and-compare programs in the quantum random oracle model}.
 \emph{Quantum} 8, 1330, 2024.
-First circulated as \href{https://arxiv.org/abs/2009.13865}{arXiv:2009.13865}, 2020.
+Full version \href{https://arxiv.org/abs/2009.13865v5}{arXiv:2009.13865v5}, first circulated in 2020.
 
 \bibitem[DMS84]{dms}
 Stephen Demko, William F. Moss and Philip W. Smith.
@@ -1668,17 +1900,30 @@ Fuyuki Kitagawa and Ryo Nishimaki.
 \href{https://doi.org/10.1007/978-3-031-48624-1_10}{One-out-of-many unclonable cryptography: Definitions, constructions, and more}.
 In \emph{Theory of Cryptography (TCC 2023)}, LNCS 14372,
 pp.~246--275, 2023.
+Full version \href{https://arxiv.org/abs/2302.09836}{arXiv:2302.09836}.
 
 \bibitem[PW26]{pw}
 Qian Peng and Peiwei Wu.
 Public-key unclonable encryption from plain LWE for unbounded polynomial batches.
-Zenodo preprint, 2026.
-\href{https://doi.org/10.5281/zenodo.25834733}{doi:10.5281/zenodo.25834733}.
+Zenodo preprint, v1.0.0, December 31, 2026.
+\href{https://doi.org/10.5281/zenodo.25834734}{doi:10.5281/zenodo.25834734}.
 
+\bibitem[Rag26]{rag}
+Seyoon Ragavan.
+Efficient unclonable encryption from Pauli eigenstates.
+\href{https://arxiv.org/abs/2607.21811v2}{arXiv:2607.21811v2}, 2026.
+
+\begingroup\samepage
 \bibitem[Reg09]{reg}
 Oded Regev.
 \href{https://doi.org/10.1145/1568318.1568324}{On lattices, learning with errors, random linear codes, and cryptography}.
 \emph{Journal of the ACM} 56(6), 1--40, 2009.
+
+\bibitem[SW22]{sw}
+Or Sattath and Shai Wyborski.
+Uncloneable decryptors from quantum copy-protection.
+\href{https://arxiv.org/abs/2203.05866}{arXiv:2203.05866}, 2022.
+\par\endgroup
 
 \end{thebibliography}
 \end{document}
